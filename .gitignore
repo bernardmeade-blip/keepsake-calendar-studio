@@ -1,0 +1,26 @@
+# Environment variables and local secrets
+.env
+.env.*
+*.pem
+*.key
+*.secret
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencies and build artifacts (if tooling is added later)
+node_modules/
+dist/
+build/
+.venv/
+__pycache__/
+*.log
