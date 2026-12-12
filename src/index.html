@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#254d3c">
+  <title>Keepsake · Calendar studio v__VERSION__</title>
+  <style>
+/* __INLINE_CSS__ */
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brandmark" data-icon="album"></span>
+      <span class="wordmark">Keepsake</span>
+      <span class="product">Calendar studio v__VERSION__</span>
+    </div>
+    <div class="bar">
+      <div class="tools">
+        <button id="undo" title="Undo (Ctrl or Command + Z)"><i data-icon="undo"></i>Undo</button>
+        <button id="redo" title="Redo (Ctrl + Y or Ctrl/Cmd + Shift + Z)"><i data-icon="redo"></i>Redo</button>
+      </div>
+      <button class="primary" id="export"><i data-icon="download"></i>Export JPEG</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="heading">
+      <h1>Monthly collage</h1>
+      <button id="help"><i data-icon="help"></i>Quick guide</button>
+    </div>
+
+    <div id="draftBanner" class="banner" role="status" hidden>
+      <span id="draftText"></span>
+      <div class="bannerActions">
+        <button class="primary" id="restoreDraft">Restore draft</button>
+        <button id="discardDraft">Discard</button>
+      </div>
+    </div>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <div class="workspace">
+      <aside class="panel">
+        <section class="section">
+          <div class="sectitle">
+            <h2>Your photos</h2>
+            <span class="count" id="count">0 photos</span>
+          </div>
+          <button class="add" id="add"><i data-icon="plus"></i>Add photos</button>
+          <input hidden multiple id="files" type="file" accept="image/*,.heic,.heif,.avif">
+          <input hidden id="replaceFile" type="file" accept="image/*,.heic,.heif,.avif">
+          <div class="tray" id="tray" aria-label="Imported photos"></div>
+          <p class="minor" id="addhint">Choose photos or drop them onto the canvas.</p>
+        </section>
+
+        <div class="tabbar">
+          <button id="layoutTab" aria-pressed="true">Page layout</button>
+          <button id="photoTab" aria-pressed="false">Edit photo</button>
+        </div>
+
+        <section class="section" id="layoutPanel">
+          <div class="sectitle compact">
+            <span class="lbl">Starting layout</span>
+          </div>
+          <div class="layouts" id="layoutGrid" role="group" aria-label="Starting layout"></div>
+          <div class="actionrow compactRow">
+            <button id="fitShapes" title="Match portrait photos to tall frames and landscape photos to wide frames"><i data-icon="sparkles"></i>Fit shapes</button>
+            <button id="shuffleLayout" title="Shuffle photos into different slots"><i data-icon="shuffle"></i>Shuffle</button>
+          </div>
+
+          <div class="row">
+            <label for="spacing">Photo spacing</label>
+            <output id="spacingVal" class="value"></output>
+          </div>
+          <input id="spacing" type="range" min="0" max="5" step="0.25">
+
+          <div class="row">
+            <label for="radius">Rounded corners</label>
+            <output id="radiusVal" class="value"></output>
+          </div>
+          <input id="radius" type="range" min="0" max="4" step="0.25">
+
+          <div class="row">
+            <label for="border">Photo border</label>
+            <output id="borderVal" class="value"></output>
+          </div>
+          <input id="border" type="range" min="0" max="1.5" step="0.1">
+
+          <div class="option">
+            <span class="lbl">Background</span>
+            <div class="swatches" id="swatches"></div>
+          </div>
+
+          <div class="captionGroup">
+            <label class="lbl" for="caption">Page caption</label>
+            <input class="field" id="caption" type="text" maxlength="80" placeholder="Optional title, e.g. Summer 2026">
+            <div class="seg compactSeg" id="captionPosWrap" hidden>
+              <button type="button" id="capBottom" aria-pressed="true">Bottom</button>
+              <button type="button" id="capTop" aria-pressed="false">Top</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="photoPanel" hidden>
+          <p class="editorLabel" id="photoName"></p>
+          <div class="dpiMeter" id="dpiMeter" hidden></div>
+          <div class="seg">
+            <button id="move" aria-pressed="true"><i data-icon="move"></i>Move</button>
+            <button id="slide" aria-pressed="false"><i data-icon="slide"></i>Slide</button>
+          </div>
+          <p class="minor" id="editHint"></p>
+          <div id="sliders"></div>
+          <div class="actionrow">
+            <button id="rotate">Rotate 90°</button>
+            <button id="matchRatio" title="Resize frame to match the photo's shape with no cropping">Match shape</button>
+            <button id="front">Bring to front</button>
+            <button id="replacePhoto">Replace</button>
+            <button id="resetPhoto">Reset</button>
+            <button id="remove">Remove</button>
+          </div>
+          <details>
+            <summary>Frame dimensions</summary>
+            <div class="pageFields" id="coords"></div>
+          </details>
+        </section>
+
+        <section class="section">
+          <div class="pageFields">
+            <label>Calendar page
+              <select class="field" id="month"></select>
+            </label>
+            <label>Photo page
+              <select class="field" id="ratio">
+                <option value="1">12 × 12 in</option>
+                <option value="1.5">12 × 8 in</option>
+                <option value="2">12 × 6 in</option>
+                <option value="custom">Custom…</option>
+              </select>
+            </label>
+          </div>
+          <div class="pageFields" id="custom" hidden>
+            <label>Width (in)<input class="field" id="inW" type="number" min="2" max="16" step="0.01"></label>
+            <label>Height (in)<input class="field" id="inH" type="number" min="2" max="16" step="0.01"></label>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="projectLabel">
+          <div class="sectitle">
+            <h2 id="projectLabel">Editable layout</h2>
+          </div>
+          <label class="includeFiles">
+            <input id="includePhotos" type="checkbox" checked>Include original photos
+          </label>
+          <p class="minor">Include photos to reopen everything in one step. For a smaller file, clear the box and keep your originals.</p>
+          <div class="actionrow">
+            <button id="saveLayout">Save layout</button>
+            <button id="openLayout">Open layout</button>
+          </div>
+          <input type="file" id="configFile" accept=".json,application/json" hidden>
+        </section>
+      </aside>
+
+      <section class="stage" aria-label="Collage work area">
+        <div class="stageHead">
+          <span><i data-icon="frame"></i><strong id="stageTitle">Photo page</strong></span>
+          <span id="previewTag">Sample preview</span>
+        </div>
+        <div class="swapBar">
+          <button id="pairMode" aria-pressed="false">Select two photos</button>
+          <button id="swap" disabled>Swap</button>
+          <span class="minor" id="pairHint" role="status"></span>
+        </div>
+        <div class="pasteboard">
+          <div class="sheet" id="sheet">
+            <canvas id="canvas" tabindex="0" aria-label="Collage canvas. Select a photo to move its frame or slide the picture inside it. Double-click to switch between Move and Slide. Use arrow keys to nudge it."></canvas>
+            <div class="overlayLayer" id="dpiBadges" aria-hidden="true"></div>
+            <div class="overlayLayer" id="snapGuides" aria-hidden="true"></div>
+            <div id="outline" class="selection" hidden>
+              <b class="knob" data-h="nw"></b>
+              <b class="knob" data-h="ne"></b>
+              <b class="knob" data-h="sw"></b>
+              <b class="knob" data-h="se"></b>
+            </div>
+            <div class="selection pairMark" id="pair1" aria-hidden="true" hidden><b>1</b></div>
+            <div class="selection pairMark" id="pair2" aria-hidden="true" hidden><b>2</b></div>
+            <div class="guide" id="guide" hidden><span>3% trim safe area</span></div>
+          </div>
+        </div>
+        <div class="stageFoot">
+          <span class="size" id="dimensions"></span>
+          <span class="dpiFoot" id="dpiSummary" hidden></span>
+          <label><input type="checkbox" id="showGuide"> Show trim guide</label>
+        </div>
+      </section>
+    </div>
+
+    <p class="privacy"><i data-icon="lock"></i>Photos stay on your device. Drafts auto-save locally in your browser; save a layout file to transfer or export a JPEG for printing.</p>
+  </main>
+
+  <dialog id="exportDialog" aria-labelledby="exportDialogTitle">
+    <h2 id="exportDialogTitle">Before you export</h2>
+    <div id="exportMonthBlock" hidden>
+      <p>Pick a calendar page so your JPEG filename is clearly labelled:</p>
+      <label class="dialogField">Calendar page
+        <select class="field" id="exportMonthSelect"></select>
+      </label>
+    </div>
+    <div id="exportDpiBlock" hidden>
+      <p class="warnHeading">Some photos may print softly or look blurry:</p>
+      <ul id="exportDpiList"></ul>
+      <p class="minor">Try making those frames smaller, reducing Photo zoom, or replacing them with full-size original files.</p>
+    </div>
+    <div class="actionrow dialogActions">
+      <button class="primary" id="confirmExport">Export JPEG</button>
+      <button id="cancelExportCheck">Back to edit</button>
+    </div>
+  </dialog>
+
+  <dialog id="projectDialog" aria-labelledby="projectTitle">
+    <h2 id="projectTitle">Open layout</h2>
+    <p id="projectStatus" role="status"></p>
+    <ul id="missingList"></ul>
+    <input type="file" multiple accept="image/*,.heic,.heif,.avif" id="originals" hidden>
+    <div class="actionrow">
+      <button class="primary" id="relink" hidden>Choose original photos</button>
+      <button id="closeProject" hidden>Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="saveOptions" aria-labelledby="saveTitle">
+    <h2 id="saveTitle">Save your file</h2>
+    <p id="saveName"></p>
+    <p class="minor">Choose a destination from your device’s share menu, or download using your browser settings.</p>
+    <div class="actionrow">
+      <button class="primary" id="shareFile">Share or save to Files</button>
+      <button id="downloadFile">Download</button>
+      <button id="cancelSave">Cancel</button>
+    </div>
+  </dialog>
+
+  <dialog id="guideDialog">
+    <h2>Make your month</h2>
+    <p><b>1. Add your photos.</b> Choose original photos from your device. Adding the first photo replaces the sample preview. Watch for any amber DPI warning if a photo is too small for its frame.</p>
+    <p><b>2. Arrange the page.</b> Pick a visual starting layout, click <i>Fit shapes</i> to match portrait and landscape photos automatically, or <i>Shuffle</i> for fresh ideas. Drag frames to move (edges snap automatically; hold <i>Alt</i> to turn off snapping) and pull corners to resize (hold <i>Shift</i> to lock aspect ratio).</p>
+    <p><b>3. Fine-tune each photo.</b> Double-click any photo to switch between <i>Move</i> and <i>Slide</i>. In Slide mode, drag to pan and scroll or pinch to zoom. Double-click any slider to reset it. Drag thumbnails onto each other (or use <i>Select two photos</i>) to swap places.</p>
+    <p><b>4. Save &amp; export.</b> Pick your calendar page (Cover or January–December) and export a 300 DPI JPEG. Your work auto-saves locally as a draft, and <i>Save layout</i> downloads a portable JSON file to continue later.</p>
+    <p class="minor">Shortcuts: Ctrl/Cmd+Z (Undo), Ctrl+Y or Ctrl/Cmd+Shift+Z (Redo), Arrow keys (nudge), Delete (remove selected photo). The 3% trim guide stays out of the exported JPEG.</p>
+    <div class="row"><button class="primary" id="closeHelp">Got it</button></div>
+  </dialog>
+
+  <script>
+/* __INLINE_JS__ */
+  </script>
+</body>
+</html>
