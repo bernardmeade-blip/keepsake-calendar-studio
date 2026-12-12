@@ -17,6 +17,7 @@ const samplesDir = path.join(srcDir, 'samples');
 
 const VERSION = '1.4';
 const OUT_FILE = path.join(root, `Keepsake-Calendar-Studio-v${VERSION}.html`);
+const INDEX_FILE = path.join(root, 'index.html');
 
 const html = fs.readFileSync(path.join(srcDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
@@ -51,9 +52,10 @@ bundle = replaceOnce(bundle, '__SAMPLE_URLS__', samplesJson);
 bundle = bundle.replaceAll('__VERSION__', VERSION);
 
 fs.writeFileSync(OUT_FILE, bundle, 'utf8');
+fs.writeFileSync(INDEX_FILE, bundle, 'utf8');
 
 const totalKB = (Buffer.byteLength(bundle, 'utf8') / 1024).toFixed(1);
 const codeKB = ((Buffer.byteLength(bundle, 'utf8') - Buffer.byteLength(samplesJson, 'utf8')) / 1024).toFixed(1);
 const samplesKB = (Buffer.byteLength(samplesJson, 'utf8') / 1024).toFixed(1);
 
-console.log(`Built ${path.basename(OUT_FILE)} (${totalKB} KB total: ${codeKB} KB app + ${samplesKB} KB samples)`);
+console.log(`Built ${path.basename(OUT_FILE)} & index.html (${totalKB} KB total: ${codeKB} KB app + ${samplesKB} KB samples)`);
